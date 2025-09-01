@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { ThemeProvider } from "@/components/Theme-provider";
+import Appsidebar from "@/components/Appsidebar";
+import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import { ModeToggle } from "@/components/ModeToggle";
+import AppRightbar from "@/components/AppRightbar";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -23,11 +28,29 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} antialiased flex justify-center relative`}
       >
-        {children}
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
+          <div className="absolute top-2 right-2">
+            <ModeToggle />
+          </div>
+
+          <main className="h-screen max-w-7xl w-full flex">
+            <SidebarProvider>
+              <Appsidebar></Appsidebar>
+              <SidebarTrigger className="min-md:hidden"/>
+              {children}
+              <AppRightbar/>
+            </SidebarProvider>
+          </main>
+        </ThemeProvider>
       </body>
     </html>
   );
